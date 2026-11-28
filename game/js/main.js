@@ -1042,8 +1042,9 @@
     glow(W / 2, H * 0.2, Math.max(W, H) * 0.4, 0.08);
     text(T.selectTitle, W / 2, 70 * UI, 34 * UI, C.text, 'center', 800);
     button({ id: 'back', x: 24 * UI, y: 24 * UI, w: bw(T.back + ' (Esc)', 14 * UI, 14 * UI), h: 36 * UI, label: T.back + ' (Esc)', px: 14 * UI, onClick: function () { goPage('title', 'play'); } });
-    var cols = 3, gap = 22 * UI, cw = Math.min(330 * UI, (W - 80 * UI - gap * 2) / cols), ch = Math.min(190 * UI, (H - 220 * UI - gap) / 2);
-    var x0 = W / 2 - (cw * cols + gap * (cols - 1)) / 2, y0 = 130 * UI;
+    var cols = Math.ceil(LEVELS.length / 2), gap = 20 * UI;
+    var cw = Math.min(300 * UI, (W - 60 * UI - gap * (cols - 1)) / cols), ch = Math.min(200 * UI, (H - 210 * UI - gap) / 2);
+    var x0 = W / 2 - (cw * cols + gap * (cols - 1)) / 2, y0 = 124 * UI;
     LEVELS.forEach(function (def, i) {
       var x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap);
       var open = unlocked(i), done = !!progress.done[i];
@@ -1055,17 +1056,26 @@
       rr(x, y + 5 * UI, cw, ch, 14 * UI); cx.fillStyle = C.ink; cx.fill();
       rr(x, y - (hot ? 2 : 0) * UI, cw, ch, 14 * UI); cx.fillStyle = hot ? '#3a4170' : '#262b4a'; cx.fill();
       cx.lineWidth = 2 * UI; cx.strokeStyle = hot ? C.warm : 'rgba(255,255,255,0.08)'; cx.stroke();
-      var yy = y - (hot ? 2 : 0) * UI;
-      text(String(i + 1), x + 22 * UI, yy + 34 * UI, 34 * UI, done ? C.green : C.warm, 'left', 900, true);
-      text(T.levels[i].name, x + 22 * UI, yy + 72 * UI, 19 * UI, C.text, 'left', 800);
+      var yy = y - (hot ? 2 : 0) * UI, pad = 18 * UI;
+      // top row: big number + status on the left, the little map on the right
+      text(String(i + 1), x + pad, yy + 34 * UI, 34 * UI, done ? C.green : C.warm, 'left', 900, true);
+      if (done || !open) {
+        cx.font = font(34 * UI, 900, true);
+        var nw = cx.measureText(String(i + 1)).width;
+        text(done ? '✓' : T.locked, x + pad + nw + 8 * UI, yy + 36 * UI, (done ? 20 : 13) * UI, done ? C.green : C.dim, 'left', 800);
+      }
+      miniMap(def, x + cw - 16 * UI, yy + 14 * UI, cw * 0.56, ch * 0.44);
+      // below: name, crew, steps
+      var ny = yy + ch * 0.6;
+      cx.font = font(19 * UI, 800);
+      var npx = cx.measureText(T.levels[i].name).width > cw - pad * 2 ? 16 * UI : 19 * UI;
+      text(T.levels[i].name, x + pad, ny, npx, C.text, 'left', 800);
       for (var k = 0; k < def.shifts; k++) {
-        cx.beginPath(); cx.arc(x + 30 * UI + k * 22 * UI, yy + 104 * UI, 8 * UI, 0, TAU); cx.fillStyle = ROBOT[k]; cx.fill();
+        cx.beginPath(); cx.arc(x + pad + 8 * UI + k * 20 * UI, ny + 30 * UI, 7.5 * UI, 0, TAU); cx.fillStyle = ROBOT[k]; cx.fill();
         cx.lineWidth = 1.5; cx.strokeStyle = C.ink; cx.stroke();
       }
-      text(T.robots(def.shifts), x + 30 * UI + def.shifts * 22 * UI, yy + 104 * UI, 13 * UI, C.dim, 'left', 600);
-      text(T.steps(def.steps), x + 22 * UI, yy + 128 * UI, 13 * UI, C.dim, 'left', 600);
-      text(done ? '✓ ' + T.delivered : open ? '' : T.locked, x + 22 * UI, yy + ch - 24 * UI, 14 * UI, done ? C.green : C.dim, 'left', 700);
-      miniMap(def, x + cw - 18 * UI, yy + 20 * UI, cw * 0.42, ch - 40 * UI);
+      text(T.robots(def.shifts), x + pad + 4 * UI + def.shifts * 20 * UI, ny + 30 * UI, 13 * UI, C.dim, 'left', 600);
+      text(T.steps(def.steps), x + pad, ny + 54 * UI, 13 * UI, C.dim, 'left', 600);
       cx.restore();
     });
     text(T.selectHelp, W / 2, H - 24 * UI, 12 * UI, C.dim, 'center', 600);
@@ -1226,7 +1236,7 @@
     if (app.page === 'select') {
       if (name === 'esc') { goPage('title', 'play'); SFX.play('ui'); return; }
       var i = app.focus && app.focus.indexOf('card') === 0 ? +app.focus.slice(4) : 0;
-      var d = { left: -1, right: 1, up: -3, down: 3 }[name];
+      var nc = Math.ceil(LEVELS.length / 2), d = { left: -1, right: 1, up: -nc, down: nc }[name];
       if (d) {
         var j = i + d;
         if (j >= 0 && j < LEVELS.length) { app.focus = 'card' + j; SFX.play('ui'); }

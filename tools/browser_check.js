@@ -1,5 +1,5 @@
 // 浏览器里的自测：开一个看不见窗口的 Chrome（无头），打开 game/index.html，
-// 1) 用真的按键把 6 关参考答案一班一班按进去（步数没用完按 Shift 下班），看是不是在 sim.py 算的那一回合过关、过关页出没出来；
+// 1) 用真的按键把每关参考答案一班一班按进去（步数没用完按 Shift 下班），看是不是在 sim.py 算的那一回合过关、过关页出没出来；
 // 2) 撤销、重来、提前下班、Out of shifts、菜单这些都按一遍；
 // 3) 一路截图存到 测试记录/截图-<日期>/；4) 页面报错一条都不许有。
 // 用法：node tools/browser_check.js [宽 高]      （默认 1280 720；要装 Google Chrome；Node 22 以上）
@@ -29,7 +29,7 @@ process.on('SIGINT', () => { cleanup(); process.exit(130); });
 
 async function launch() {
   profile = fs.mkdtempSync(path.join(os.tmpdir(), 'shift-change-chrome-'));
-  chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run',
+  chrome = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run',
     '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--window-size=' + W + ',' + H, 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((resolve, reject) => {
@@ -118,7 +118,8 @@ function connect(url) {
   await sleep(300);
   await shot('选关页-刚开始');
 
-  // 6 关照参考答案按键
+  // 每关照参考答案按键
+  const LAST = LEVELS.length - 1;
   for (let i = 0; i < LEVELS.length; i++) {
     const def = LEVELS[i], lv = R.parseLevel(def), want = R.run(lv, def.sol);
     console.log(`第 ${i + 1} 关（${def.shifts} 班 × ${def.steps} 步，答案 ${def.sol.join(' / ')}）`);
@@ -134,6 +135,8 @@ function connect(url) {
         if (i === 2 && k === 1 && j === 3) { await waitFor(playing, 1000); await shot('第3关-第2班走到一半'); }
         if (i === 5 && k === 2 && j === 4) { await waitFor(playing, 1000); await shot('第6关-第3班走到一半'); }
         if (i === 3 && k === 2 && j === 4) { await waitFor(playing, 1000); await shot('第4关-第3班穿门'); }
+        if (i === 6 && k === 1 && j === 6) { await waitFor(playing, 1000); await shot('第7关-箱子卡在门A里'); }
+        if (i === 7 && k === 2 && j === 6) { await waitFor(playing, 1000); await shot('第8关-3号站在门B里'); }
       }
       const st = await js('SC.game.s.state');
       if (st === 'play') {
@@ -150,12 +153,12 @@ function connect(url) {
     check(await waitFor(`SC.game.s.state === 'won'`, 3000), '过关');
     const got = await js('SC.game.s.wonTurn');
     check(got === want, `过关回合 游戏=${got}，sim.py=${want}`);
-    if (i === 0 || i === 5) { await waitFor(`SC.game.phase === 'won' && SC.game.phaseT > 0.5`, 3000); await shot(`第${i + 1}关-Delivered`); }
+    if (i === 0 || i === LAST) { await waitFor(`SC.game.phase === 'won' && SC.game.phaseT > 0.5`, 3000); await shot(`第${i + 1}关-Delivered`); }
     check(await waitFor(`SC.app.page === 'clear'`, 4000), '过关页出来了');
-    await sleep(i === 5 ? 2400 : 1200);
-    if (i === 0 || i === 5) await shot(i === 5 ? '通关-谢谢游玩' : '过关页');
+    await sleep(i === LAST ? 2400 : 1200);
+    if (i === 0 || i === LAST) await shot(i === LAST ? '通关-谢谢游玩' : '过关页');
   }
-  check(await js('SC.progress.done.filter(Boolean).length') === 6, '6 关都记成过了（存在浏览器里）');
+  check(await js('SC.progress.done.filter(Boolean).length') === LEVELS.length, `${LEVELS.length} 关都记成过了（存在浏览器里）`);
 
   // 撤销、重来、Out of shifts、菜单
   console.log('按钮和失败情况');

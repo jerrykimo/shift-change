@@ -48,6 +48,26 @@
       '####.#.####',
       '####A#B####',
       '#x.o...o.x#',
+      '###########'] },
+    // 11-28: levels 7 and 8 (docs/玩法方案-v0.3)
+    { steps: 12, shifts: 2, sol: ['ULLLRRRRRR', 'DWWWDWWWWWDD'], rows: [
+      '#########',
+      '#a.....b#',
+      '####1####',
+      '####2####',
+      '####.####',
+      '####o####',
+      '####A####',
+      '####B####',
+      '####x####',
+      '#########'] },
+    { steps: 13, shifts: 3, sol: ['RRRRLLLLDDD', 'ULLLL', 'WWWWRWWWRRRRR'], rows: [
+      '###########',
+      '#a...1...b#',
+      '#####2#####',
+      '#####o#####',
+      '#####A#####',
+      '#3B.....x##',
       '###########'] }
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = LEVELS;

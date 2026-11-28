@@ -1,5 +1,5 @@
 // 规则自测：游戏里的规则（game/js/rules.js、session.js）和策划部的 docs/关卡验证/sim.py 结果一样不一样。
-// 查五样：1) 6 关地图、步数、班数和 levels.py 一字不差；2) 参考答案每一回合的机器人、箱子、门、谁被挡住都一样；
+// 查五样：1) 每关地图、步数、班数和 levels.py 一字不差；2) 参考答案每一回合的机器人、箱子、门、谁被挡住都一样；
 // 3) 每关 300 组随机录像每一回合都一样；4) 照游戏里的玩法（一班一班录、步数没用完按 Shift 下班）跑参考答案，
 // 在同一回合过关；5) 撤销、重来、回上一班这些按钮不出错。
 // 用法：node tools/check_rules.js        （要装了 python3）
@@ -115,5 +115,5 @@ SIM.forEach((L, i) => {
 });
 
 console.table(table);
-console.log(fails ? `✗ 没通过：${fails} 处不对（共查 ${checks} 处）` : `✓ 全部通过：共查 ${checks} 处，6 关 × (参考答案 + 300 组随机录像) 每回合都和 sim.py 一样`);
+console.log(fails ? `✗ 没通过：${fails} 处不对（共查 ${checks} 处）` : `✓ 全部通过：共查 ${checks} 处，${LEVELS.length} 关 × (参考答案 + 300 组随机录像) 每回合都和 sim.py 一样`);
 process.exit(fails ? 1 : 0);
