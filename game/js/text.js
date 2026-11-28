@@ -53,7 +53,7 @@
       { name: 'Clock Out', hint: 'Your past self sticks to its schedule. Every step counts.' },
       { name: 'Night Crew', hint: 'Three robots tonight.' },
       { name: 'Short Staffed', hint: 'Only two robots tonight. Crates are heavy enough for buttons.' },
-      { name: 'Last Truck', hint: 'Two crates, one last truck.' }
+      { name: 'Last Truck', hint: 'Two crates, two trucks. Maybe one door is enough.' }
     ],
 
     keysHelp: 'Arrows/WASD move · Space wait · Shift clock out · Z undo · R restart shift · Esc menu'
