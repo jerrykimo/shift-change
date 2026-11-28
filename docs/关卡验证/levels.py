@@ -60,4 +60,28 @@ L.append((Level('6 Last Truck', [
     '###########',
 ], steps=10, shifts=3), ['WWRRDDDRR', 'RRR', 'WRDDDLLLL']))
 
+# 11-28 加：第 7、8 关（方案 v0.3）
+L.append((Level('7 Jammed', [
+    '#########',
+    '#a.....b#',
+    '####1####',
+    '####2####',
+    '####.####',
+    '####o####',
+    '####A####',
+    '####B####',
+    '####x####',
+    '#########',
+], steps=12, shifts=2), ['ULLLRRRRRR', 'DWWWDWWWWWDD']))
+
+L.append((Level('8 Graveyard Shift', [
+    '###########',
+    '#a...1...b#',
+    '#####2#####',
+    '#####o#####',
+    '#####A#####',
+    '#3B.....x##',
+    '###########',
+], steps=13, shifts=3), ['RRRRLLLLDDD', 'ULLLL', 'WWWWRWWWRRRRR']))
+
 LEVELS = L
