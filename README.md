@@ -12,6 +12,8 @@ The night shift at the parcel depot is run by robots. Each robot works one short
 
 Plan across shifts, hold doors open for the robot who comes after you, and get every crate onto a truck. 8 levels.
 
+![Level 3: the orange robot replays its shift while you play the teal one](发布准备/截图/01-level3-clock-out.png)
+
 ## How to play
 
 - Each level gives you a few robots and a few steps per shift.
@@ -43,7 +45,7 @@ Your progress is saved in that browser's local storage, so a different browser s
 
 ## How it's made
 
-Plain JavaScript and one `<canvas>` — no engine and no image files. Every graphic is drawn in code, and every sound effect is synthesized in code with the Web Audio API. The background music is ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC0, public domain), from OpenGameArt.
+Plain JavaScript and one `<canvas>` — no engine and no image files. Every graphic is drawn in code, and every sound effect is synthesized in code with the Web Audio API. The background music is ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC0, public domain), from OpenGameArt; the two copies in `game/audio/` are the only asset files the game loads.
 
 | Path | What's in it |
 |---|---|
@@ -53,11 +55,13 @@ Plain JavaScript and one `<canvas>` — no engine and no image files. Every grap
 | `game/js/rules.js` | Game rules: movement, crates, buttons, doors, win check |
 | `game/js/session.js` | Shifts, replaying earlier robots, undo and restart |
 | `game/js/sfx.js` | Sound effects (synthesized) and music playback |
+| `game/audio/` | The background music (ogg and mp3) |
 | `game/js/main.js` | Drawing, screens and input |
 | `docs/` | Design documents and a Python level simulator used to check every level (in Chinese) |
 | `tools/` | Automated checks (see below) |
 | `美术/` | Art: the itch.io cover and a color reference image (neither is used inside the game) |
-| `音效/` | The original background music files and notes |
+| `音效/` | The original music download and notes on how it was added |
+| `发布准备/` | Release notes: itch.io page text, screenshots and the submission checklist (in Chinese) |
 | `美术资产清单.md` | Asset list: where every image or sound file came from and its license (in Chinese) |
 
 Some folder names and the team notes (`AGENTS.md`, `进度.md`) are in Chinese, because that's the language we worked in.
@@ -92,4 +96,6 @@ Music: ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC
 
 ## License
 
-_To be decided before this repository goes public._
+[MIT](LICENSE) © 2026 jerrykimo.
+
+The background music, "Calm Track" by pmiller, is not ours: it is in the public domain (CC0) and stays that way.

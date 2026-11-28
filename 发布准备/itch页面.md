@@ -2,7 +2,7 @@
 
 > 用法：灰框里的英文原样贴进 itch.io；每块下面的「中文意思」是给他看的，不贴。
 > 按 8 关写（`docs/玩法方案-v0.3-2026-11-28.md`）。「用了哪些 AI」照 `美术资产清单.md` 和各部门实际分工写。
-> 带【待定】的地方等他拍板或等别的部门：制作名单的名字、仓库地址、背景音乐、截图。
+> 带【待定】的地方等他拍板：游戏名、仓库地址。他 11-28 已定：名字写 jerrykimo，开源许可用 MIT。
 
 ---
 
@@ -43,7 +43,7 @@
 | Community | `Comments` | 开评论区，方便收反馈 |
 | Visibility & access | 提交比赛前改成 **Public** | 公开 |
 | Cover image | `美术/itch封面/itch封面-630x500-v1-2026-11-28.png`（或两倍大的 `itch封面-1260x1000-v1-2026-11-28.png`，更清楚） | 封面，美术部出的 |
-| Screenshots | 【待定】程序部换完配色、加完第 7、8 关以后，发布部从 `测试记录/` 挑 3～5 张，放 `发布准备/截图/` | 截图 |
+| Screenshots | `发布准备/截图/` 里的 5 张，按文件名顺序传：`01-level3-clock-out.png`、`02-shift-change-card.png`、`03-level4-night-crew.png`、`04-level-select.png`、`05-title.png` | 截图（1280×720）：第 3 关玩到一半、换班的打卡牌、第 4 关三个机器人、选关页、标题页。没挑第 7、8 关的图，免得剧透解法。程序部后面改了画面的话，上传前重截 |
 | 侧栏 More information → Inputs | `Keyboard`、`Mouse` | 用键盘和鼠标玩 |
 | Languages | `English` | 英文 |
 | Average session | `About a half-hour` | 一局大概半小时（8 关，每关几分钟，他试玩后可以改） |
@@ -110,14 +110,14 @@ How AI was used
 
 Source code
 
-https://github.com/jerrykimo/shift-change
+https://github.com/jerrykimo/shift-change (MIT License)
 ```
 
 【待定】两处：
-- Credits 里的名字 `jerrykimo`：他要换名字的话，游戏通关页（`game/js/text.js` 的 credits，程序部改）和这里一起换，两边要说得一样。现在游戏通关页写的是「Design, code, graphics and sound: jerrykimo, built with help from AI (Claude)」和「All sounds are synthesized in code」，跟这里「代码、关卡、文字是 Claude 写的」「音乐是 pmiller 的 Calm Track」口径不一样，建议程序部接背景音乐时照这里一起改成一致的说法。
+- 游戏名 `Shift Change`：他还没最后定。
 - Source code 的仓库地址：仓库名暂定 `shift-change`，建好以后照实际的改。
 
-背景音乐（他 11-28 挑的 CC0 曲子 Calm Track）已经按换上以后的样子写了；程序部要是最后没接进去，Credits 里那句 Music 删掉、改回「All sound and music are synthesized in code.」，AI 说明最后一条也改回去。
+名字他 11-28 定了写 `jerrykimo`。背景音乐 Calm Track 程序部 11-28 已经接进游戏，通关页也加了音乐出处，跟这里对得上。
 
 中文意思（逐段）：
 
@@ -138,7 +138,7 @@ https://github.com/jerrykimo/shift-change
   - Claude（通过 Claude Code）写了游戏代码（纯 JavaScript，没用引擎），设计了关卡并用一个小模拟程序逐关验过，写了游戏里和这个页面上的文字。jerrykimo 挑的点子、拍板的方案、做的决定。
   - OpenAI GPT Image（通过 Codex）出了一张定氛围和配色的参考图（不在游戏里）和这个页面的封面图。
   - 游戏里没有 AI 做的图片和声音：看到的都是代码画的，音效是代码合成的，音乐是 pmiller 放弃版权（CC0）的曲子。
-- **源代码**：GitHub 仓库地址。
+- **源代码**：GitHub 仓库地址（MIT 许可）。
 
 ---
 
