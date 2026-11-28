@@ -33,6 +33,8 @@
   function rgba(h, a) { var p = hex(h); return 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + a + ')'; }
   // older robots are drawn at about 70% brightness, only the one you control is bright
   function dimmed(h) { return mix(h, C.ink, 0.32); }
+  // players who ask their system for less motion get no screen shake
+  var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function easeOutBack(t) { var k = 1.9; return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2); }
   function rr(x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
@@ -112,7 +114,7 @@
       i: i, def: def, lv: lv, s: new Session(lv), shown: 0, anim: null,
       phase: 'trans', phaseT: 0, transTo: 1, transSwitched: true,
       ff: false, facing: [], bang: [], doorO: {}, press: {}, shake: [], parts: [], youT: 0, outShown: false,
-      pred: null, predKey: ''
+      pred: null, predKey: '', quake: 0, popT: -1
     };
     game.trucks = findTrucks(lv);
     game.trucks.forEach(function () { game.shake.push(0); });
@@ -213,6 +215,7 @@
     SFX.play('undo');
     app.overlay = null; g.outShown = false;
     g.shown = 0; g.anim = null; resetFacing(); syncDoors(g, true);
+    g.popT = 0;
   }
   function doRestartLevel() {
     var i = game.i;
@@ -265,7 +268,7 @@
     var closed = from.opened.some(function (d) { return to.opened.indexOf(d) < 0; });
     if (opened) SFX.play('doorOpen'); else if (closed) SFX.play('doorClose');
     g.trucks.forEach(function (tk, k) {
-      if (to.boxes.indexOf(tk.goal) >= 0 && from.boxes.indexOf(tk.goal) < 0) g.shake[k] = 1;
+      if (to.boxes.indexOf(tk.goal) >= 0 && from.boxes.indexOf(tk.goal) < 0) { g.shake[k] = 1; g.quake = Math.max(g.quake, 0.5); }
     });
   }
 
@@ -301,6 +304,8 @@
       g.press[q] += (on - g.press[q]) * Math.min(1, dt * 18);
     }
     g.shake = g.shake.map(function (v) { return Math.max(0, v - dt * 2.2); });
+    g.quake = Math.max(0, g.quake - dt * 1.8);
+    if (g.popT >= 0 && g.phase !== 'trans') g.popT += dt;
     g.bang = g.bang.map(function (v) { return Math.max(0, v - dt); });
     g.parts = g.parts.filter(function (pt) {
       pt.life -= dt;
@@ -317,7 +322,7 @@
         g.transSwitched = true;
         SFX.play('whistle');
       }
-      if (g.phaseT >= TRANS) g.phase = 'play';
+      if (g.phaseT >= TRANS) { g.phase = 'play'; g.popT = 0; }
       return;
     }
     if (g.phase === 'won') {
@@ -339,6 +344,7 @@
       } else if (s.state === 'won') {
         g.phase = 'won'; g.phaseT = 0;
         g.trucks.forEach(function (tk, k) { g.shake[k] = 1.4; });
+        g.quake = 0.85;
         confetti(g);
         SFX.play('delivered');
         progress.done[g.i] = true; saveProgress();
@@ -737,6 +743,14 @@
     cx.fillStyle = fill; cx.fill();
   }
 
+  // the robot on shift is hidden under the shift card, then pops up from its pad with a little overshoot
+  function popScale(g) {
+    if (g.phase === 'trans' && g.transSwitched) return 0;
+    if (g.popT < 0) return 1;
+    var t = clamp(g.popT / 0.38, 0, 1);
+    return t >= 1 ? 1 : easeOutBack(t);
+  }
+
   function drawPieces(g, ds) {
     var s = g.s, S = g.L.S, items = [], e = easeOut(ds.p);
     var from = ds.from, to = ds.to;
@@ -749,8 +763,16 @@
       return [x, y];
     }
     to.boxes.forEach(function (b, j) {
-      var p = pos(from.boxes[j], b);
-      items.push({ y: p[1], draw: function () { drawCrate(p[0], p[1], S, g.lv.goals.indexOf(b) >= 0 && ds.p >= 1); } });
+      var p = pos(from.boxes[j], b), a = from.boxes[j];
+      // a pushed crate stretches along the push and squashes across it, then settles
+      var k = ds.advance && a !== b ? Math.sin(Math.PI * clamp(ds.p, 0, 1)) : 0;
+      var horiz = Math.floor(a / g.lv.w) === Math.floor(b / g.lv.w);
+      var sx = 1 + (horiz ? 0.14 : -0.09) * k, sy = 1 + (horiz ? -0.09 : 0.14) * k;
+      items.push({ y: p[1], draw: function () {
+        cx.save(); cx.translate(p[0], p[1]); cx.scale(sx, sy);
+        drawCrate(0, 0, S, g.lv.goals.indexOf(b) >= 0 && ds.p >= 1);
+        cx.restore();
+      } });
     });
     var pi = to.robots.length - 1, tags = [];
     to.robots.forEach(function (rp, i) {
@@ -760,9 +782,20 @@
       if (ds.moves && m !== 'W' && !to.blocked[i]) bob = -Math.sin(Math.PI * ds.p) * S * 0.06;
       // tag goes beside the robot when another robot stands right above it
       var side = to.robots.some(function (q, j) { return j !== i && q === rp - g.lv.w; });
+      var sc = player ? popScale(g) : 1;
       items.push({ y: p[1] + 0.01, draw: function () {
+        if (sc <= 0.01) return;
+        cx.save();
+        if (sc !== 1) { cx.translate(p[0], p[1] + S * 0.36); cx.scale(sc, sc); cx.translate(-p[0], -(p[1] + S * 0.36)); }
         drawRobot(p[0], p[1], S, i, { dim: !player, facing: g.facing[i], player: player, bob: bob });
+        cx.restore();
       } });
+      if (player && g.popT >= 0 && g.popT < 0.6) {
+        var rk = g.popT / 0.6;
+        cx.save(); cx.globalAlpha = 1 - rk; cx.strokeStyle = ROBOT[i]; cx.lineWidth = Math.max(2, S * 0.06 * (1 - rk));
+        cx.beginPath(); cx.ellipse(p[0], p[1] + S * 0.3, S * (0.25 + 0.4 * easeOut(rk)), S * (0.1 + 0.16 * easeOut(rk)), 0, 0, TAU); cx.stroke();
+        cx.restore();
+      }
       tags.push(function () { robotTags(g, i, p[0], p[1], player, side); });
     });
     items.sort(function (a, b) { return a.y - b.y; });
@@ -859,11 +892,15 @@
     layout(g);
     var L = g.L, S = L.S, ds = displayState(g);
     backdrop();
+    var qa = REDUCED_MOTION ? 0 : g.quake * g.quake * S * 0.11;
+    cx.save();
+    if (qa > 0.2) cx.translate(Math.sin(app.t * 83) * qa, Math.cos(app.t * 61) * qa * 0.8);
     drawMap(g, ds);
     g.trucks.forEach(function (tk, k) { drawTruckTop(g, tk, k); });
     drawPaths(g);
     drawPieces(g, ds);
     drawParts(g);
+    cx.restore();
 
     // top bar
     var pad = 24 * UI, barH = 92 * UI;
@@ -1288,11 +1325,11 @@
   window.addEventListener('resize', resize);
   resize();
 
-  var lastT = 0;
+  var lastT = 0, frozen = false;
   function frame(ms) {
     var dt = Math.min(0.05, Math.max(0, (ms - lastT) / 1000));
     lastT = ms;
-    tick(dt);
+    tick(frozen ? 0 : dt);
     requestAnimationFrame(frame);
   }
   function tick(dt) {
@@ -1316,6 +1353,7 @@
     app: app, progress: progress, press: press, startLevel: startLevel, goSelect: goSelect,
     get game() { return game; },
     tick: tick,
+    freeze: function (on) { frozen = !!on; return frozen; },   // self-test only: stop the clock, then step it with tick(dt)
     resetProgress: function () { progress.done = []; saveProgress(); }
   };
 })();

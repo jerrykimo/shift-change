@@ -136,6 +136,13 @@ function connect(url) {
     for (let k = 0; k < def.sol.length; k++) {
       const rec = def.sol[k];
       for (let j = 0; j < rec.length; j++) {
+        // 第 1 关第 2 步推箱子：停住时钟，动画走到一半截图，看箱子顺着推的方向拉长
+        if (i === 0 && j === 1) {
+          await js('SC.freeze(true)'); await key(KEY[rec[j]]); await js('SC.tick(0.06); true');
+          check(await js('SC.game.anim && SC.game.anim.p > 0.3 && SC.game.anim.p < 0.7'), '推箱子的动画走到一半');
+          await shot('第1关-推箱子动画'); await js('SC.freeze(false)');
+          continue;
+        }
         await key(KEY[rec[j]]);
         await waitFor(`!SC.game.anim || SC.game.phase !== 'play'`, 1000);
         // 中途截几张有代表性的
@@ -151,6 +158,13 @@ function connect(url) {
         if (i === 1 && k === 0) { await sleep(120); await shot('第2关-按Shift提前下班'); }
       }
       if (k < def.sol.length - 1) {
+        // 第 5 关换到第 2 班：转场卡片快完时停住时钟，手动走到新机器人从充电桩冒出来一半
+        if (i === 4 && k === 0) {
+          await waitFor(`SC.game.phase === 'trans' && SC.game.transSwitched && SC.game.phaseT > 0.5`, 3000);
+          await js('SC.freeze(true); SC.tick(0.8 - SC.game.phaseT + 0.001); SC.tick(0.1); true');
+          check(await js(`SC.game.phase === 'play' && SC.game.popT > 0.05 && SC.game.popT < 0.3`), '换班后新机器人正在冒出来');
+          await shot('第5关-新机器人冒出来'); await js('SC.freeze(false)');
+        }
         if (i === 1 && k === 0) { await waitFor(`SC.game.phase === 'trans' && SC.game.phaseT > 0.3`, 3000); await shot('第2关-换班转场'); }
         check(await waitFor(playing + ` && SC.game.s.shift === ${k + 2}`, 4000), `换到第 ${k + 2} 班`);
         if (i === 4 && k === 0) await shot('第5关-第2班开始');
@@ -158,6 +172,7 @@ function connect(url) {
       }
     }
     check(await waitFor(`SC.game.s.state === 'won'`, 3000), '过关');
+    if (i === 0) check(await waitFor(`SC.game.phase === 'won' && SC.game.quake > 0.2`, 1500), '送上车时画面震一下');
     const got = await js('SC.game.s.wonTurn');
     check(got === want, `过关回合 游戏=${got}，sim.py=${want}`);
     if (i === 0 || i === LAST) { await waitFor(`SC.game.phase === 'won' && SC.game.phaseT > 0.5`, 3000); await shot(`第${i + 1}关-Delivered`); }
