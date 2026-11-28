@@ -115,6 +115,13 @@ function connect(url) {
   await shot('标题页');
   await key('Enter');
   check(await waitFor(`SC.app.page === 'select'`), '标题页按 Enter 进选关页');
+  // 背景音乐：按过键以后，音乐文件读得到、在放（Chrome 开了 --mute-audio，不会真的出声）；按 M 静音就停，再按 M 接着放
+  check(await waitFor(`SFX.music().kind === 'file' && !SFX.music().paused && SFX.music().time > 0.3`, 4000),
+    '背景音乐 Calm Track 读到了、在放：' + JSON.stringify(await js('SFX.music()')).replace(/"src":"[^"]*\//, '"src":".../'));
+  await key('m');
+  check(await waitFor(`SFX.isMuted() && SFX.music().paused`, 1000), '按 M 静音，音乐停了');
+  await key('m');
+  check(await waitFor(`!SFX.isMuted() && !SFX.music().paused`, 2000), '再按 M，音乐接着放');
   await sleep(300);
   await shot('选关页-刚开始');
 

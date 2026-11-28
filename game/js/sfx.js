@@ -1,9 +1,39 @@
-// Shift Change — sound. Every sound and the music loop are synthesized in code (no audio files).
+// Shift Change — sound. Sound effects are synthesized in code. Background music is the CC0 track "Calm Track"
+// by pmiller (audio/calm_track-loop.ogg / .mp3), played with an <audio> element so it also works from file://.
+// If the music file can't load, the old code-made loop (renderMusic) plays instead.
 // SFX.unlock() must be called from a click / key press (browsers only allow sound after the player does something).
 (function (root) {
   'use strict';
   var RATE = 22050, TAU = Math.PI * 2;
   var ctx = null, out = null, musicGain = null, musicSrc = null, bufs = {}, last = {};
+  // music volume for the file: the track is about -14 LUFS, 0.22 puts it near -27, just under the sound effects
+  var MUSIC_VOL = 0.22, bgm = null, bgmFailed = false, started = false;
+  function makeBgm() {
+    if (!root.Audio) { bgmFailed = true; return; }
+    try {
+      bgm = new root.Audio();
+      var ogg = bgm.canPlayType && bgm.canPlayType('audio/ogg; codecs="vorbis"');
+      bgm.src = ogg ? 'audio/calm_track-loop.ogg' : 'audio/calm_track-loop.mp3';
+      bgm.loop = true; bgm.preload = 'auto'; bgm.volume = MUSIC_VOL;
+      bgm.addEventListener('error', function () { bgmFailed = true; if (started) synthMusic(); });
+    } catch (e) { bgm = null; bgmFailed = true; }
+  }
+  function playBgm() {
+    if (!bgm || bgmFailed || muted) return;
+    var pr = bgm.play();
+    if (pr && pr.catch) pr.catch(function () { /* blocked until the next click; unlock() tries again */ });
+  }
+  function synthMusic() {
+    if (!ctx || musicSrc) return;
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0.32;
+    musicGain.connect(out);
+    musicSrc = ctx.createBufferSource();
+    musicSrc.buffer = buffer(renderMusic());
+    musicSrc.loop = true;
+    musicSrc.connect(musicGain);
+    musicSrc.start(ctx.currentTime + 0.1);
+  }
   var muted = false;
   try { muted = root.localStorage && localStorage.getItem('shift-change-sound') === 'off'; } catch (e) { /* no storage */ }
 
@@ -165,7 +195,9 @@
 
   var SFX = {
     unlock: function () {
+      if (bgm && bgm.paused && !muted) playBgm();
       if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+      started = true;
       var AC = root.AudioContext || root.webkitAudioContext;
       if (!AC) return;
       try { ctx = new AC(); } catch (e) { ctx = null; return; }
@@ -173,14 +205,7 @@
       out.gain.value = muted ? 0 : 1;
       out.connect(ctx.destination);
       for (var k in DEFS) bufs[k] = buffer(render(DEFS[k]));
-      musicGain = ctx.createGain();
-      musicGain.gain.value = 0.32;
-      musicGain.connect(out);
-      musicSrc = ctx.createBufferSource();
-      musicSrc.buffer = buffer(renderMusic());
-      musicSrc.loop = true;
-      musicSrc.connect(musicGain);
-      musicSrc.start(ctx.currentTime + 0.1);
+      if (bgmFailed) synthMusic();
     },
     play: function (name, rate) {
       if (!ctx || muted || !bufs[name]) return;
@@ -198,6 +223,12 @@
       muted = !!m;
       try { localStorage.setItem('shift-change-sound', muted ? 'off' : 'on'); } catch (e) { /* no storage */ }
       if (out) out.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.03);
+      if (bgm) { if (muted) bgm.pause(); else if (started) playBgm(); }
+    },
+    // for the browser self-test: which music is on and whether it is playing
+    music: function () {
+      if (bgm && !bgmFailed) return { kind: 'file', src: bgm.currentSrc || bgm.src, paused: bgm.paused, time: bgm.currentTime, ready: bgm.readyState, volume: bgm.volume };
+      return { kind: musicSrc ? 'synth' : 'none' };
     },
     toggle: function () { SFX.setMuted(!muted); return muted; },
     DEFS: DEFS,
@@ -205,5 +236,5 @@
     _renderMusic: renderMusic
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SFX;
-  else root.SFX = SFX;
+  else { root.SFX = SFX; makeBgm(); }
 })(this);

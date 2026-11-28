@@ -1,1 +1,4 @@
 .DS_Store
+
+# 程序部自测截图：node tools/browser_check.js 能重新跑出来，只留在本机
+测试记录/截图-*/

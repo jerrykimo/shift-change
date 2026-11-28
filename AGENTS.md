@@ -34,15 +34,15 @@ GitHub 每年 11 月办的游戏比赛 Game Off，2026 年主题是 **SHIFT**（
 
 ## 怎么跑
 
-- 游戏在 `game/`：一张画布 + 几个 JavaScript 文件，画面全是代码画的，音效和背景小曲全是代码合成的，没有图片和声音文件。
+- 游戏在 `game/`：一张画布 + 几个 JavaScript 文件，画面全是代码画的，音效是代码合成的；背景音乐是他挑的 CC0 曲子 Calm Track，放在 `game/audio/`（ogg 和 mp3 各一份，读不到时自动换回代码合成的那段小曲）。没有图片文件。
 - **打开玩**：双击 `game/index.html`，用 Chrome 打开就能玩，不用开服务器。过关进度存在这个浏览器里（换浏览器从头来）。
-- 文件分工：`js/text.js` 玩家看到的全部英文（改字只改这里）；`js/levels.js` 8 关地图和参考答案；`js/rules.js` 规则；`js/session.js` 换班、录像、撤销；`js/sfx.js` 音效和音乐；`js/main.js` 页面、画面、按键。
+- 文件分工：`js/text.js` 玩家看到的全部英文（改字只改这里）；`js/levels.js` 8 关地图和参考答案；`js/rules.js` 规则；`js/session.js` 换班、录像、撤销；`js/sfx.js` 音效和音乐（音乐音量是开头的 `MUSIC_VOL`）；`js/main.js` 页面、画面、按键。
 - **自测**（改完都跑，两条都要全过；11-20 起测试归程序部）：
   - `node tools/check_rules.js`：规则和策划部的 `docs/关卡验证/sim.py` 逐回合对比（8 关地图一字不差、参考答案和每关 300 组随机录像每一回合都一样、撤销重来换班不出错）。要有 python3。
   - `node tools/browser_check.js`：开看不见窗口的 Chrome，用真按键把 8 关答案按一遍、各个按钮按一遍，页面不许报错；截图存 `测试记录/截图-<日期>/`（只在本机，能重新跑出来，不进 git）。默认 1280×720，交之前再跑一次 `node tools/browser_check.js 960 600`。跑完自己关掉 Chrome。
   - **测试一律静音**（11-28 他定）：开 Chrome 测游戏要带 `--mute-audio`（只关掉放出来的声音，声音代码照样跑）；开看得见的浏览器试玩，先点游戏里的静音，或者把那个标签页静音。不许让游戏声音从他的电脑里放出来。
 - 改关卡：先改 `docs/关卡验证/levels.py` 用 `sim.py` 验，再抄进 `game/js/levels.js`，跑 `check_rules`（两边地图不一样会报错）。
-- 交 itch.io：把 `game/` 里面的东西打成 zip（`index.html` 在 zip 最外层），在 `game/` 里跑 `zip -r <放哪>/shift-change-web.zip index.html js`；itch.io 上选 HTML、勾「在浏览器里玩」。
+- 交 itch.io：把 `game/` 里面的东西打成 zip（`index.html` 在 zip 最外层），在 `game/` 里跑 `zip -r <放哪>/shift-change-web.zip index.html js audio`（`audio` 别漏，漏了没有背景音乐）；itch.io 上选 HTML、勾「在浏览器里玩」。
 
 ## git
 

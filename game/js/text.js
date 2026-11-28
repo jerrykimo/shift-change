@@ -41,10 +41,12 @@
     next: 'Next',
     thanks: 'Thanks for playing!',
     backToTitle: 'Back to title',
+    // keep in step with the Credits on the itch.io page (发布准备/itch页面.md)
     credits: [
-      'Made in a few nights for GitHub Game Off 2026 — theme: SHIFT',
-      'Design, code, graphics and sound: jerrykimo, built with help from AI (Claude)',
-      'All graphics are drawn in code. All sounds are synthesized in code.'
+      'Made by jerrykimo for GitHub Game Off 2026 — theme: SHIFT',
+      'Code, level design and text written with Claude (Anthropic)',
+      'All graphics are drawn in code. All sound effects are synthesized in code.',
+      'Music: "Calm Track" by pmiller (CC0, OpenGameArt)'
     ],
 
     levels: [
