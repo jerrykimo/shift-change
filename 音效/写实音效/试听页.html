@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>《换班机器人》偏写实音效试听板（v1）</title>
+<style>
+  :root {
+    --bg: #181a1f;
+    --panel: #22262e;
+    --border: #323846;
+    --text: #ece8dc;
+    --muted: #9aa3b2;
+    --accent: #f0b44c;
+    --accent-bg: rgba(240, 180, 76, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 22px; color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 18px;
+  }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: #2c313c;
+    color: var(--text); padding: 7px 13px; border-radius: 7px; font-size: 13px;
+    transition: background .12s, border-color .12s, transform .06s;
+  }
+  button:hover { background: #373d4b; border-color: var(--accent); }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.playing { background: var(--accent); color: #181a1f; border-color: var(--accent); font-weight: 600; }
+  label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  input[type="range"] { accent-color: var(--accent); width: 110px; }
+  .combos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .meta { font-size: 12px; color: var(--muted); }
+  .desc { font-size: 13px; color: var(--text); }
+  .note { font-size: 12px; color: var(--muted); }
+  .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>《换班机器人》偏写实音效试听板（v1）</h1>
+  <p class="sub">共 15 个键名，lumina-sfx 离线制作（CC0 源录音）。双击本地打开就能试听，建议先开背景音乐再点各音效，感受真实游戏里的比例。</p>
+
+  <div class="bar">
+    <button id="bgmBtn" class="primary">▶ 播放背景音乐（Calm Track）</button>
+    <label>BGM 音量 <input id="bgmVol" type="range" min="0" max="1" step="0.02" value="0.22" /><span id="bgmVolTxt">0.22</span></label>
+    <label>音效音量 <input id="sfxVol" type="range" min="0" max="1" step="0.05" value="0.85" /><span id="sfxVolTxt">0.85</span></label>
+    <label>格式
+      <select id="fmt" style="background:#2c313c;color:#ece8dc;border:1px solid #323846;border-radius:6px;padding:4px 6px;">
+        <option value="mp3">mp3（全浏览器）</option>
+        <option value="ogg">ogg（Opus）</option>
+        <option value="wav">wav（母带）</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="combos">
+    <button onclick="playSeq(['step','step','step','step'], 190)">连续走 4 步（当前）</button>
+    <button onclick="playSeq(['step2','step2','step2','step2'], 190)">连续走 4 步（旧录像）</button>
+    <button onclick="playSeq(['step','step2','step','step2'], 220)">我 vs 旧我交替对比</button>
+    <button onclick="playSeq(['button','doorOpen','doorClose'], 480)">踩按钮 → 开门 → 关门</button>
+    <button onclick="playSeq(['clock','whistle'], 780)">打卡下班 → 换班提示</button>
+    <button onclick="playSeq(['delivered','truck'], 1150)">装满送达 → 货车开走</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const ITEMS = [
+  { key: "ui",        dur: "0.22s", label: "点界面按钮",     note: "轻脆物理微动开关" },
+  { key: "step",      dur: "0.25s", label: "当前机器人走一步", note: "橡胶落步 + 极轻伺服刻度" },
+  { key: "step2",     dur: "0.23s", label: "旧机器人走一步",   note: "比 step 轻约 7dB 且偏闷" },
+  { key: "bump",      dur: "0.28s", label: "撞墙 / 撞不动",   note: "闷实橡胶轻撞击" },
+  { key: "push",      dur: "0.37s", label: "推纸箱滑动",     note: "地板摩擦沙沙声 + 纸箱受力" },
+  { key: "button",    dur: "0.27s", label: "踩下 / 松开踏板", note: "扎实重型机械踏板咔哒" },
+  { key: "doorOpen",  dur: "0.46s", label: "电动门滑开",     note: "金属滑轨开启" },
+  { key: "doorClose", dur: "0.45s", label: "电动门滑关",     note: "滑门合上 + 尾声落锁咔" },
+  { key: "blocked",   dur: "0.39s", label: "旧机器人被挡住",   note: "低音电机受阻短嗡鸣" },
+  { key: "clock",     dur: "0.72s", label: "打卡下班",       note: "老式打卡压卡 + 清脆小铃" },
+  { key: "whistle",   dur: "0.56s", label: "换班提示",       note: "偏暖车间换班提示铃" },
+  { key: "delivered", dur: "1.26s", label: "货车装满送达",   note: "轻按两下短喇叭 + 完成提示" },
+  { key: "undo",      dur: "0.30s", label: "撤销一步（Z）",   note: "轻巧机械弹簧回弹" },
+  { key: "out",       dur: "0.88s", label: "班用完了（失败）", note: "低落温和的断电下班感" },
+  { key: "truck",     dur: "1.66s", label: "货车开走",       note: "柴油货车轻踩油门渐远" }
+];
+
+const bgm = new Audio("../背景音乐/calm_track-loop.mp3");
+bgm.loop = true;
+bgm.volume = 0.22;
+
+const bgmBtn = document.getElementById("bgmBtn");
+const bgmVol = document.getElementById("bgmVol");
+const bgmVolTxt = document.getElementById("bgmVolTxt");
+const sfxVol = document.getElementById("sfxVol");
+const sfxVolTxt = document.getElementById("sfxVolTxt");
+const fmtSel = document.getElementById("fmt");
+
+bgmBtn.onclick = () => {
+  if (bgm.paused) {
+    bgm.play().catch(() => {});
+    bgmBtn.textContent = "⏸ 暂停背景音乐";
+    bgmBtn.classList.add("playing");
+  } else {
+    bgm.pause();
+    bgmBtn.textContent = "▶ 播放背景音乐（Calm Track）";
+    bgmBtn.classList.remove("playing");
+  }
+};
+bgmVol.oninput = () => { bgm.volume = parseFloat(bgmVol.value); bgmVolTxt.textContent = bgm.volume.toFixed(2); };
+sfxVol.oninput = () => { sfxVolTxt.textContent = parseFloat(sfxVol.value).toFixed(2); };
+
+function playSfx(key, btn) {
+  const a = new Audio(`${key}.${fmtSel.value}`);
+  a.volume = parseFloat(sfxVol.value);
+  a.play().catch(err => console.error(err));
+  if (btn) {
+    btn.classList.add("playing");
+    a.onended = () => btn.classList.remove("playing");
+    setTimeout(() => btn.classList.remove("playing"), 1800);
+  }
+}
+
+function playSeq(keys, gapMs) {
+  keys.forEach((k, i) => setTimeout(() => playSfx(k), i * gapMs));
+}
+
+const grid = document.getElementById("grid");
+ITEMS.forEach(it => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="key">${it.key}</span>
+      <span class="meta">${it.dur}</span>
+    </div>
+    <div class="desc">${it.label}</div>
+    <div class="note">${it.note}</div>
+    <div class="card-actions">
+      <button class="play-btn">▶ 试听</button>
+      <button class="rep-btn">连播 ×3</button>
+    </div>
+  `;
+  const playBtn = card.querySelector(".play-btn");
+  const repBtn = card.querySelector(".rep-btn");
+  playBtn.onclick = () => playSfx(it.key, playBtn);
+  repBtn.onclick = () => playSeq([it.key, it.key, it.key], Math.max(220, parseFloat(it.dur) * 850));
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>

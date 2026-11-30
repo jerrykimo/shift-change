@@ -45,7 +45,7 @@
     credits: [
       'Made by jerrykimo for GitHub Game Off 2026 — theme: SHIFT',
       'Code, level design and text written with Claude (Anthropic)',
-      'All graphics are drawn in code. All sound effects are synthesized in code.',
+      'Graphics drawn in code · SFX rendered with Lumina SFX (CC0 sources)',
       'Music: "Calm Track" by pmiller (CC0, OpenGameArt)'
     ],
 

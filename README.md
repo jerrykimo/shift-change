@@ -45,7 +45,7 @@ Your progress is saved in that browser's local storage, so a different browser s
 
 ## How it's made
 
-Plain JavaScript and one `<canvas>` — no engine and no image files. Every graphic is drawn in code, and every sound effect is synthesized in code with the Web Audio API. The background music is ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC0, public domain), from OpenGameArt; the two copies in `game/audio/` are the only asset files the game loads.
+Plain JavaScript and one `<canvas>` — no engine and no image files. Every graphic is drawn in code. The 15 sound effects in `game/audio/sfx/` were rendered offline with Lumina SFX from CC0 Freesound recordings (with Web Audio API synthesis as an automatic fallback). The background music is ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC0, public domain), from OpenGameArt.
 
 | Path | What's in it |
 |---|---|
@@ -54,13 +54,13 @@ Plain JavaScript and one `<canvas>` — no engine and no image files. Every grap
 | `game/js/levels.js` | The 8 level maps and their reference solutions |
 | `game/js/rules.js` | Game rules: movement, crates, buttons, doors, win check |
 | `game/js/session.js` | Shifts, replaying earlier robots, undo and restart |
-| `game/js/sfx.js` | Sound effects (synthesized) and music playback |
-| `game/audio/` | The background music (ogg and mp3) |
+| `game/js/sfx.js` | Sound effects (pre-rendered audio files with synthesized fallback) and music playback |
+| `game/audio/` | The background music and 15 sound effects (`sfx/`, ogg and mp3) |
 | `game/js/main.js` | Drawing, screens and input |
 | `docs/` | Design documents and a Python level simulator used to check every level (in Chinese) |
 | `tools/` | Automated checks (see below) |
 | `美术/` | Art: the itch.io cover and a color reference image (neither is used inside the game) |
-| `音效/` | The original music download and notes on how it was added |
+| `音效/` | Original music download, rendered realistic SFX masters, and audio notes |
 | `发布准备/` | Release notes: itch.io page text, screenshots and the submission checklist (in Chinese) |
 | `美术资产清单.md` | Asset list: where every image or sound file came from and its license (in Chinese) |
 
@@ -86,11 +86,13 @@ Game Off allows AI tools and asks entrants to say how they used them. Here is ou
 
 - **Claude (Anthropic)**, through Claude Code, wrote the game code, designed the levels and checked each one with the simulator in `docs/`, and wrote the in-game text. jerrykimo picked the idea, approved the design and made the calls.
 - **OpenAI GPT Image**, through Codex, made a mood/color reference image (not in the game) and the itch.io cover art.
-- There are no AI-generated images or audio in the game: everything you see is drawn by code, the sound effects are synthesized by code, and the music is a public-domain track by pmiller.
+- There are no AI-generated images or audio in the game: everything you see is drawn in code, the sound effects are rendered offline with Lumina SFX from CC0 Freesound recordings (with code-synthesized fallback), and the music is a public-domain track by pmiller.
 
 ## Credits
 
 Made by jerrykimo for GitHub Game Off 2026.
+
+SFX: rendered with Lumina SFX (Lumina Open Game Audio License 1.0, CC0 Freesound sources; full source list in `美术资产清单.md`).
 
 Music: ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC0).
 
@@ -98,4 +100,4 @@ Music: ["Calm Track" by pmiller](https://opengameart.org/content/calm-track) (CC
 
 [MIT](LICENSE) © 2026 jerrykimo.
 
-The background music, "Calm Track" by pmiller, is not ours: it is in the public domain (CC0) and stays that way.
+The background music, "Calm Track" by pmiller, is in the public domain (CC0). The realistic sound effects in `game/audio/sfx/` and `音效/写实音效/` are licensed under the Lumina Open Game Audio License 1.0 (built from CC0-1.0 Freesound recordings) and may be used and distributed as part of the game.
