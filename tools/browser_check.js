@@ -115,9 +115,11 @@ function connect(url) {
   await shot('标题页');
   await key('Enter');
   check(await waitFor(`SC.app.page === 'select'`), '标题页按 Enter 进选关页');
-  // 背景音乐：按过键以后，音乐文件读得到、在放（Chrome 开了 --mute-audio，不会真的出声）；按 M 静音就停，再按 M 接着放
+  // 背景音乐与写实音效：按过键以后，音乐和 15 个音效文件都读得到、能放（Chrome 开了 --mute-audio，不会真的出声）；按 M 静音全停，再按 M 恢复
   check(await waitFor(`SFX.music().kind === 'file' && !SFX.music().paused && SFX.music().time > 0.3`, 4000),
     '背景音乐 Calm Track 读到了、在放：' + JSON.stringify(await js('SFX.music()')).replace(/"src":"[^"]*\//, '"src":".../'));
+  check(await waitFor(`Object.values(SFX.sounds()).every(s => s.kind === 'file' && s.ready)`, 4000),
+    '15 个写实音效文件都读到了（' + (await js('SFX.sounds().step.ext')) + '）');
   await key('m');
   check(await waitFor(`SFX.isMuted() && SFX.music().paused`, 1000), '按 M 静音，音乐停了');
   await key('m');
@@ -185,25 +187,25 @@ function connect(url) {
   // 撤销、重来、Out of shifts、菜单
   console.log('按钮和失败情况');
   await js('SC.startLevel(1); true');
-  await waitFor(playing, 3000);
-  await key('ArrowRight'); await key('ArrowRight'); await waitFor(playing);
+  check(await waitFor(playing, 6000), '进第 2 关准备就绪');
+  await key('ArrowRight'); await key('ArrowRight'); await waitFor(playing, 5000);
   check(await js('SC.game.s.turn()') === 2, '走了 2 步');
-  await key('z'); await waitFor(playing);
+  await key('z'); await waitFor(playing + ' && SC.game.s.turn() === 1', 5000);
   check(await js('SC.game.s.turn()') === 1, '按 Z 撤销一步');
-  await key('r'); await waitFor(playing);
+  await key('r'); await waitFor(playing + ' && SC.game.s.turn() === 0', 5000);
   check(await js('SC.game.s.turn() === 0 && SC.game.s.shift === 1'), '按 R 重来这一班');
   await key('Shift');
-  check(await waitFor(playing + ' && SC.game.s.shift === 2', 4000), '一步不走按 Shift，换到第 2 班');
+  check(await waitFor(playing + ' && SC.game.s.shift === 2', 6000), '一步不走按 Shift，换到第 2 班');
   await key('z');
-  check(await waitFor(playing + ' && SC.game.s.shift === 1 && SC.game.s.turn() === 0', 3000), '第 2 班一步没走按 Z，回到第 1 班从头录');
+  check(await waitFor(playing + ' && SC.game.s.shift === 1 && SC.game.s.turn() === 0', 6000), '第 2 班一步没走按 Z，回到第 1 班从头录');
   await key('Shift');
-  await waitFor(playing + ' && SC.game.s.shift === 2', 4000);
+  check(await waitFor(playing + ' && SC.game.s.shift === 2', 6000), '再按 Shift 换到第 2 班');
   await key('Shift');
-  check(await waitFor(`SC.app.overlay === 'out'`, 4000), '最后一班也用完：出 Out of shifts');
+  check(await waitFor(`SC.app.overlay === 'out'`, 6000), '最后一班也用完：出 Out of shifts');
   await sleep(300);
   await shot('Out-of-shifts');
   await key('z');
-  check(await waitFor(`SC.app.overlay === null && SC.game.s.state === 'play'`, 2000), 'Out of shifts 时按 Z 撤销一步能接着玩');
+  check(await waitFor(`SC.app.overlay === null && SC.game.s.state === 'play'`, 4000), 'Out of shifts 时按 Z 撤销一步能接着玩');
   await key('Escape');
   check(await waitFor(`SC.app.overlay === 'menu'`), '按 Esc 出菜单');
   await sleep(200);
@@ -211,7 +213,9 @@ function connect(url) {
   await key('Escape');
   check(await waitFor(`SC.app.overlay === null`), '再按 Esc 关菜单');
   // 菜单里回选关
-  await key('Escape'); await key('ArrowDown'); await key('ArrowDown'); await key('Enter');
+  await key('Escape');
+  await waitFor(`SC.app.overlay === 'menu'`, 2000);
+  await key('ArrowDown'); await key('ArrowDown'); await key('Enter');
   check(await waitFor(`SC.app.page === 'select'`), '菜单里选 Level select 回到选关页');
   await sleep(300);
   await shot('选关页-全过');
@@ -219,10 +223,10 @@ function connect(url) {
   // 旧机器人被挡住：第 6 关第 1 班照答案走，第 2 班你原地不动，1 号第 4 步往右撞上你，头上冒「!」
   console.log('旧机器人被挡住');
   await js('SC.startLevel(5); true');
-  await waitFor(playing, 3000);
+  await waitFor(playing, 6000);
   for (const m of 'WWRRDDDRR') { await key(KEY[m]); await waitFor(`!SC.game.anim || SC.game.phase !== 'play'`, 1000); }
   await key('Shift');
-  await waitFor(playing + ' && SC.game.s.shift === 2', 4000);
+  await waitFor(playing + ' && SC.game.s.shift === 2', 6000);
   for (let j = 0; j < 4; j++) { await key(' '); await waitFor(playing, 1000); }
   check(await js('SC.game.s.now().blocked[0] === true && SC.game.s.now().robots[0] === SC.game.lv.docks[3]'), '1 号被你挡住、停在 3 号充电桩上');
   await sleep(60);
@@ -235,6 +239,19 @@ function connect(url) {
   await key('Enter');
   await sleep(100);
   check(await js(`SC.app.page === 'select'`), '锁着的第 3 关进不去');
+
+  const sfxStats = await js('SFX.sounds()');
+  const sfxKeys = Object.keys(sfxStats);
+  const notFile = sfxKeys.filter((k) => sfxStats[k].kind !== 'file');
+  const unplayed = sfxKeys.filter((k) => !sfxStats[k].plays);
+  check(notFile.length === 0, '15 个音效全程未退回合成' + (notFile.length ? '：' + notFile.join(', ') : ''));
+  check(unplayed.length === 0, '15 个音效全在自测里触发过' + (unplayed.length ? '（未触发：' + unplayed.join(', ') + '）' : ''));
+  await js(`SFX.play('truck'); true`);
+  await sleep(80);
+  check(await js(`SFX.sounds().truck.active > 0`), '写实音效正在播放');
+  await key('m');
+  check(await waitFor(`SFX.isMuted() && SFX.sounds().truck.active === 0`, 1000), '按 M 静音，正在放的音效也停了');
+  await key('m');
 
   check(errors.length === 0, '页面没有报错' + (errors.length ? '：' + errors.slice(0, 5).join(' | ') : ''));
   cdp.close();

@@ -1,6 +1,6 @@
-// Shift Change — sound. Sound effects are synthesized in code. Background music is the CC0 track "Calm Track"
-// by pmiller (audio/calm_track-loop.ogg / .mp3), played with an <audio> element so it also works from file://.
-// If the music file can't load, the old code-made loop (renderMusic) plays instead.
+// Shift Change — sound. Sound effects use the audio files in audio/sfx/*.ogg / .mp3 (played with <audio> pools
+// so they work from file:// and overlap cleanly), falling back to the code-made synth sounds if any file fails to load.
+// Background music is the CC0 track "Calm Track" by pmiller (audio/calm_track-loop.ogg / .mp3); if it fails, renderMusic plays.
 // SFX.unlock() must be called from a click / key press (browsers only allow sound after the player does something).
 (function (root) {
   'use strict';
@@ -8,6 +8,8 @@
   var ctx = null, out = null, musicGain = null, musicSrc = null, bufs = {}, last = {};
   // music volume for the file: the track is about -14 LUFS, 0.22 puts it near -27, just under the sound effects
   var MUSIC_VOL = 0.22, bgm = null, bgmFailed = false, started = false;
+  var sfxPools = {}, sfxExt = '.mp3', sfxFailed = false, poolsWarmed = false;
+  function nowSec() { return (root.performance && root.performance.now ? root.performance.now() : Date.now()) / 1000; }
   function makeBgm() {
     if (!root.Audio) { bgmFailed = true; return; }
     try {
@@ -60,58 +62,59 @@
   }
   function at(t, t0) { return t - t0; }
 
-  // Each sound: dur (s), vol (0-1), gap (s, shortest time between two plays), lp (cut highs above, Hz),
+  // Each sound: dur (s), vol (0-1, synth fallback), fvol (0-1, file audio), pool (max overlap),
+  // gap (s, shortest time between two plays), lp (cut highs above, Hz),
   // gen(t, s) gives one sample at time t; s is a scratch object (for noise filters).
   var DEFS = {
-    ui: { dur: 0.06, vol: 0.32, gap: 0.03, gen: function (t) { return slide(900, 620, 0.04, t) * att(t, 0.002) * dec(t, 70); } },
+    ui: { dur: 0.06, vol: 0.32, fvol: 0.65, pool: 4, gap: 0.03, gen: function (t) { return slide(900, 620, 0.04, t) * att(t, 0.002) * dec(t, 70); } },
     // your robot takes a step: light "bip"
-    step: { dur: 0.08, vol: 0.22, gap: 0.03, gen: function (t) {
+    step: { dur: 0.08, vol: 0.22, fvol: 0.72, pool: 4, gap: 0.03, gen: function (t) {
       return (sin(880, t) * 0.8 + sin(1320, t) * 0.2) * att(t, 0.003) * dec(t, 55);
     } },
     // older robot takes a step: quieter, lower "tik"
-    step2: { dur: 0.05, vol: 0.09, gap: 0.03, gen: function (t) { return sin(520, t) * att(t, 0.002) * dec(t, 80); } },
+    step2: { dur: 0.05, vol: 0.09, fvol: 0.68, pool: 4, gap: 0.03, gen: function (t) { return sin(520, t) * att(t, 0.002) * dec(t, 80); } },
     // your robot walks into something
-    bump: { dur: 0.12, vol: 0.4, gap: 0.05, lp: 900, gen: function (t) { return slide(170, 80, 0.1, t) * att(t, 0.003) * dec(t, 30); } },
+    bump: { dur: 0.12, vol: 0.4, fvol: 0.78, pool: 4, gap: 0.05, lp: 900, gen: function (t) { return slide(170, 80, 0.1, t) * att(t, 0.003) * dec(t, 30); } },
     // crate scraping along the floor
-    push: { dur: 0.2, vol: 0.38, gap: 0.05, lp: 1400, gen: function (t, s) {
+    push: { dur: 0.2, vol: 0.38, fvol: 0.78, pool: 4, gap: 0.05, lp: 1400, gen: function (t, s) {
       var grain = 0.55 + 0.45 * Math.sin(TAU * 34 * t);
       return (noise() * grain * 0.9 + sin(70, t) * 0.3) * att(t, 0.012) * (1 - t / 0.2);
     } },
     // button pressed / released: "ka"
-    button: { dur: 0.09, vol: 0.4, gap: 0.04, gen: function (t) {
+    button: { dur: 0.09, vol: 0.4, fvol: 0.8, pool: 4, gap: 0.04, gen: function (t) {
       return noise() * dec(t, 380) * 0.6 + sin(1500, t) * dec(t, 90) * 0.35 + sin(620, t) * dec(t, 45) * 0.45;
     } },
     // door slides open / shut: "whoosh"
-    doorOpen: { dur: 0.3, vol: 0.32, gap: 0.08, gen: function (t, s) {
+    doorOpen: { dur: 0.3, vol: 0.32, fvol: 0.8, pool: 2, gap: 0.08, gen: function (t, s) {
       var fc = 300 + 2600 * (t / 0.3), a = 1 - Math.exp(-TAU * fc / RATE);
       s.y = (s.y || 0) + a * (noise() - (s.y || 0));
       return s.y * Math.sin(Math.PI * t / 0.3) * 1.6;
     } },
-    doorClose: { dur: 0.3, vol: 0.32, gap: 0.08, gen: function (t, s) {
+    doorClose: { dur: 0.3, vol: 0.32, fvol: 0.8, pool: 2, gap: 0.08, gen: function (t, s) {
       var fc = 2900 - 2600 * (t / 0.3), a = 1 - Math.exp(-TAU * fc / RATE);
       s.y = (s.y || 0) + a * (noise() - (s.y || 0));
       return s.y * Math.sin(Math.PI * t / 0.3) * 1.6 + (t > 0.24 ? sin(110, t) * dec(t - 0.24, 40) * 0.6 : 0);
     } },
     // older robot is blocked: low "bzzt"
-    blocked: { dur: 0.24, vol: 0.26, gap: 0.12, lp: 1300, gen: function (t) {
+    blocked: { dur: 0.24, vol: 0.26, fvol: 0.75, pool: 4, gap: 0.12, lp: 1300, gen: function (t) {
       var sq = (sin(118, t) > 0 ? 1 : -1) * 0.5 + (sin(125, t) > 0 ? 1 : -1) * 0.5;
       return sq * att(t, 0.006) * dec(t, 9) * 0.6;
     } },
     // punch clock: "ka-chunk ... ding"
-    clock: { dur: 0.55, vol: 0.5, gap: 0.2, lp: 6000, gen: function (t) {
+    clock: { dur: 0.55, vol: 0.5, fvol: 0.82, pool: 2, gap: 0.2, lp: 6000, gen: function (t) {
       var ka = noise() * dec(t, 320) * 0.7;
       var u = at(t, 0.075), chunk = u >= 0 ? (slide(190, 60, 0.08, u) * dec(u, 28) + noise() * dec(u, 120) * 0.5) : 0;
       return ka + chunk + bell(1568, at(t, 0.17), 9) * 0.3;
     } },
     // shift change whistle
-    whistle: { dur: 0.42, vol: 0.2, gap: 0.2, lp: 4000, gen: function (t) {
+    whistle: { dur: 0.42, vol: 0.2, fvol: 0.48, pool: 2, gap: 0.2, lp: 4000, gen: function (t) {
       var f = t < 0.16 ? 1760 : 2200, u = t < 0.16 ? t : t - 0.18;
       if (t >= 0.16 && t < 0.18) return 0;
       var len = t < 0.16 ? 0.16 : 0.24;
       return Math.sin(TAU * (f * u + 3 * Math.sin(TAU * 26 * u))) * att(u, 0.01) * Math.min(1, (len - u) / 0.04);
     } },
     // truck loaded: horn x2 + happy little tune
-    delivered: { dur: 1.4, vol: 0.4, gap: 0.5, lp: 5000, gen: function (t) {
+    delivered: { dur: 1.4, vol: 0.4, fvol: 0.85, pool: 2, gap: 0.5, lp: 5000, gen: function (t) {
       var v = 0, i;
       [0, 0.2].forEach(function (h) {
         var u = at(t, h);
@@ -124,15 +127,15 @@
       return v;
     } },
     // undo: little rewind sweep
-    undo: { dur: 0.15, vol: 0.22, gap: 0.03, gen: function (t) {
+    undo: { dur: 0.15, vol: 0.22, fvol: 0.68, pool: 4, gap: 0.03, gen: function (t) {
       return slide(1100, 380, 0.15, t) * (0.6 + 0.4 * Math.sin(TAU * 45 * t)) * att(t, 0.004) * (1 - t / 0.15);
     } },
     // out of shifts: "wah-wah"
-    out: { dur: 0.75, vol: 0.32, gap: 0.3, lp: 2500, gen: function (t) {
+    out: { dur: 0.75, vol: 0.32, fvol: 0.72, pool: 2, gap: 0.3, lp: 2500, gen: function (t) {
       return keys(392, t, 5) * 0.5 + keys(370, at(t, 0.22), 5) * 0.5 + keys(330, at(t, 0.44), 3.5) * 0.6;
     } },
     // truck drives away
-    truck: { dur: 1.6, vol: 0.3, gap: 0.5, lp: 900, gen: function (t, s) {
+    truck: { dur: 1.6, vol: 0.3, fvol: 0.78, pool: 2, gap: 0.5, lp: 900, gen: function (t, s) {
       var f = 48 + 40 * Math.min(1, t / 1.2), ph = (s.ph = (s.ph || 0) + f / RATE) % 1;
       return ((ph * 2 - 1) * 0.6 + noise() * 0.25) * att(t, 0.08) * Math.min(1, (1.6 - t) / 0.5);
     } }
@@ -193,11 +196,108 @@
     return b;
   }
 
+  function spawnSfxEl(entry) {
+    var a = new root.Audio();
+    var def = DEFS[entry.name];
+    a.preload = 'auto';
+    a.volume = def.fvol != null ? def.fvol : 0.8;
+    a.muted = muted;
+    a.src = 'audio/sfx/' + entry.name + entry.ext;
+    a.addEventListener('canplay', function () { entry.ready = true; });
+    a.addEventListener('error', function () {
+      if (!a.src || a.src.slice(-entry.ext.length) !== entry.ext) return;
+      if (entry.ext === '.ogg' && !entry.triedFallback) {
+        entry.triedFallback = true;
+        entry.ext = '.mp3';
+        entry.ready = false;
+        entry.list.forEach(function (el) {
+          el.src = 'audio/sfx/' + entry.name + '.mp3';
+          try { el.load(); } catch (e) { /* ignore */ }
+        });
+        return;
+      }
+      entry.failed = true;
+    });
+    return a;
+  }
+  function makeSfx() {
+    if (!root.Audio) { sfxFailed = true; return; }
+    try {
+      var probe = new root.Audio();
+      sfxExt = (probe.canPlayType && probe.canPlayType('audio/ogg; codecs="opus"')) ? '.ogg' : '.mp3';
+      for (var k in DEFS) {
+        var entry = { name: k, ext: sfxExt, triedFallback: false, failed: false, ready: false, list: [], cursor: 0, plays: 0 };
+        entry.list.push(spawnSfxEl(entry));
+        sfxPools[k] = entry;
+      }
+    } catch (e) { sfxFailed = true; }
+  }
+  function warmPools() {
+    if (poolsWarmed || sfxFailed) return;
+    poolsWarmed = true;
+    for (var k in sfxPools) {
+      var entry = sfxPools[k], want = (DEFS[k] && DEFS[k].pool) || 2;
+      if (entry.failed) continue;
+      while (entry.list.length < want) {
+        try { entry.list.push(spawnSfxEl(entry)); } catch (e) { entry.failed = true; break; }
+      }
+    }
+  }
+  function playSynth(name, rate) {
+    if (!ctx || muted || !bufs[name]) return;
+    var src = ctx.createBufferSource();
+    src.buffer = bufs[name];
+    if (rate) src.playbackRate.value = rate;
+    src.connect(out);
+    src.start();
+  }
+  function playFile(name, rate) {
+    var entry = sfxPools[name], def = DEFS[name];
+    if (!entry || entry.failed) return false;
+    var list = entry.list, a = null, i;
+    for (i = 0; i < list.length; i++) {
+      if ((list[i].paused || list[i].ended) && !list[i].error) { a = list[i]; break; }
+    }
+    if (!a) {
+      var maxPool = def.pool || 2;
+      if (list.length < maxPool) {
+        a = spawnSfxEl(entry);
+        list.push(a);
+      } else {
+        a = list[entry.cursor];
+        entry.cursor = (entry.cursor + 1) % list.length;
+      }
+    }
+    if (a.error) { entry.failed = true; return false; }
+    try {
+      if (!a.paused) a.pause();
+      if (a.readyState > 0) a.currentTime = 0;
+      a.volume = def.fvol != null ? def.fvol : 0.8;
+      a.muted = muted;
+      a.playbackRate = rate || 1;
+      var pr = a.play();
+      entry.plays++;
+      if (pr && pr.catch) {
+        pr.catch(function (err) {
+          if (muted) return;
+          if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) return;
+          entry.failed = true;
+          playSynth(name, rate);
+        });
+      }
+      return true;
+    } catch (e) {
+      entry.failed = true;
+      return false;
+    }
+  }
+
   var SFX = {
     unlock: function () {
-      if (bgm && bgm.paused && !muted) playBgm();
-      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
       started = true;
+      if (bgm && bgm.paused && !muted) playBgm();
+      warmPools();
+      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
       var AC = root.AudioContext || root.webkitAudioContext;
       if (!AC) return;
       try { ctx = new AC(); } catch (e) { ctx = null; return; }
@@ -208,27 +308,47 @@
       if (bgmFailed) synthMusic();
     },
     play: function (name, rate) {
-      if (!ctx || muted || !bufs[name]) return;
-      var now = ctx.currentTime, d = DEFS[name];
+      var d = DEFS[name];
+      if (muted || !d) return;
+      var now = nowSec();
       if (last[name] != null && now - last[name] < d.gap) return;
       last[name] = now;
-      var src = ctx.createBufferSource();
-      src.buffer = bufs[name];
-      if (rate) src.playbackRate.value = rate;
-      src.connect(out);
-      src.start();
+      if (!sfxFailed && playFile(name, rate)) return;
+      playSynth(name, rate);
     },
     isMuted: function () { return muted; },
     setMuted: function (m) {
       muted = !!m;
       try { localStorage.setItem('shift-change-sound', muted ? 'off' : 'on'); } catch (e) { /* no storage */ }
-      if (out) out.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.03);
+      if (out && ctx) out.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.03);
       if (bgm) { if (muted) bgm.pause(); else if (started) playBgm(); }
+      for (var k in sfxPools) {
+        sfxPools[k].list.forEach(function (a) {
+          a.muted = muted;
+          if (muted && !a.paused) {
+            try { a.pause(); if (a.readyState > 0) a.currentTime = 0; } catch (e) { /* ignore */ }
+          }
+        });
+      }
     },
     // for the browser self-test: which music is on and whether it is playing
     music: function () {
       if (bgm && !bgmFailed) return { kind: 'file', src: bgm.currentSrc || bgm.src, paused: bgm.paused, time: bgm.currentTime, ready: bgm.readyState, volume: bgm.volume };
       return { kind: musicSrc ? 'synth' : 'none' };
+    },
+    // for the browser self-test: status of each sound effect
+    sounds: function () {
+      var res = {};
+      for (var k in DEFS) {
+        var e = sfxPools[k];
+        if (!e || sfxFailed || e.failed) res[k] = { kind: 'synth' };
+        else {
+          var active = 0;
+          e.list.forEach(function (a) { if (!a.paused && !a.ended) active++; });
+          res[k] = { kind: 'file', ext: e.ext, ready: e.ready, pool: e.list.length, plays: e.plays, active: active, vol: DEFS[k].fvol };
+        }
+      }
+      return res;
     },
     toggle: function () { SFX.setMuted(!muted); return muted; },
     DEFS: DEFS,
@@ -236,5 +356,5 @@
     _renderMusic: renderMusic
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SFX;
-  else { root.SFX = SFX; makeBgm(); }
+  else { root.SFX = SFX; makeBgm(); makeSfx(); }
 })(this);
