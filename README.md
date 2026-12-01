@@ -2,7 +2,7 @@
 
 A turn-based puzzle game about robots on the night shift, made for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: **SHIFT**).
 
-**Play it in your browser:** _itch.io link coming soon_
+**Play it in your browser:** [jerrykimo.itch.io/shift-change](https://jerrykimo.itch.io/shift-change) · [Game Off 2026 submission page](https://itch.io/jam/game-off-2026/rate/5481486)
 
 ![Shift Change cover art](美术/itch封面/itch封面-630x500-v1-2026-11-28.png)
 

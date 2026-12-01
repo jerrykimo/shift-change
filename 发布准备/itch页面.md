@@ -1,8 +1,8 @@
-# itch.io 页面文字（发布部，2026-11-28 草稿 v1）
+# itch.io 页面文字（宣发部，2026-11-29 v2）
 
 > 用法：灰框里的英文原样贴进 itch.io；每块下面的「中文意思」是给他看的，不贴。
 > 按 8 关写（`docs/玩法方案-v0.3-2026-11-28.md`）。「用了哪些 AI」照 `美术资产清单.md` 和各部门实际分工写。
-> 带【待定】的地方等他拍板：游戏名、仓库地址。他 11-28 已定：名字写 jerrykimo，开源许可用 MIT。
+> 游戏名 `Shift Change`、仓库 `https://github.com/jerrykimo/shift-change`、署名 `jerrykimo`、许可 `MIT` 均已拍板。
 
 ---
 
@@ -24,7 +24,7 @@
 
 | 栏 | 填什么 | 中文意思 |
 |---|---|---|
-| Title | `Shift Change` | 游戏名【待定：他还没最后定名，策划部方案里写的是暂名】 |
+| Title | `Shift Change` | 游戏名 |
 | Project URL | `shift-change` | 网址最后一段，整个网址是 `<他的 itch 用户名>.itch.io/shift-change` |
 | Short description or tagline | 见下面第三节 | 一句话简介，浏览页上显示 |
 | Classification | `Games` | 游戏 |
@@ -37,7 +37,7 @@
 | Description | 见下面第四节 | 正文 |
 | Genre | `Puzzle` | 解谜 |
 | Tags | `puzzle`, `turn-based`, `sokoban`, `robots`, `short`, `minimalist`, `singleplayer`, `cozy` | 标签，最多 10 个，他可以删减 |
-| AI generation disclosure | 选 **Yes**，勾 **Graphics**、**Text & Dialog**、**Code**；**Sound 不勾** | 用了 AI：封面图是 AI 出的；文字和代码是 Claude 写的；音效是代码合成的，背景音乐是 pmiller 放弃版权（CC0）的曲子 Calm Track，都不是 AI 做的，所以 Sound 不勾。 |
+| AI generation disclosure | 选 **Yes**，勾 **Graphics**、**Text & Dialog**、**Code**；**Sound 不勾** | 用了 AI：封面图是 AI 出的；文字和代码是 Claude 写的；音效是用 Lumina SFX 从 CC0 开源录音离线渲染的（代码合成作兜底），背景音乐是 pmiller 放弃版权（CC0）的曲子 Calm Track，都不是生成式 AI 做的，所以 Sound 不勾。 |
 | App store links | 不填 | |
 | Custom noun | 不填 | |
 | Community | `Comments` | 开评论区，方便收反馈 |
@@ -99,25 +99,21 @@ Credits
 
 Made by jerrykimo for GitHub Game Off 2026.
 Code, level design and text written with Claude (Anthropic). Cover art made with OpenAI GPT Image.
-All in-game graphics are drawn in code. All sound effects are synthesized in code.
+All in-game graphics are drawn in code. Sound effects rendered offline with Lumina SFX from CC0 Freesound sources (with synthesized fallback).
 Music: "Calm Track" by pmiller (CC0, OpenGameArt).
 
 How AI was used
 
 - Claude (Anthropic), through Claude Code, wrote the game code (plain JavaScript, no engine), designed the levels and checked each one with a small simulator, and wrote the in-game and page text. jerrykimo picked the idea, approved the design and made the calls.
 - OpenAI GPT Image, through Codex, made a mood/color reference image (not in the game) and the cover art for this page.
-- There are no AI-generated images or audio in the game: everything you see is drawn by code, the sound effects are synthesized by code, and the music is a public-domain (CC0) track by pmiller.
+- There are no AI-generated images or audio in the game: everything you see is drawn by code, the sound effects are rendered offline with Lumina SFX from CC0 Freesound recordings (with synthesized fallback), and the music is a public-domain (CC0) track by pmiller.
 
 Source code
 
 https://github.com/jerrykimo/shift-change (MIT License)
 ```
 
-【待定】两处：
-- 游戏名 `Shift Change`：他还没最后定。
-- Source code 的仓库地址：仓库名暂定 `shift-change`，建好以后照实际的改。
-
-名字他 11-28 定了写 `jerrykimo`。背景音乐 Calm Track 程序部 11-28 已经接进游戏，通关页也加了音乐出处，跟这里对得上。
+游戏名 `Shift Change`、署名 `jerrykimo`、仓库 `https://github.com/jerrykimo/shift-change` 均已定。背景音乐 Calm Track 与 15 个写实音效已接进游戏，通关页制作名单与这里一致。
 
 中文意思（逐段）：
 
@@ -133,11 +129,11 @@ https://github.com/jerrykimo/shift-change (MIT License)
 - 一共 8 关，进度存在你的浏览器里。
 - **操作**：方向键 / WASD 走；空格原地等一步；Shift 下班（提前结束这一班）；Z 撤销一步；R 重来这一班；Esc 菜单。屏幕上的 Undo、Restart、Clock out 按钮也能用鼠标点。要用键盘玩，没有触屏按钮。按键没反应就先在游戏上点一下。
 - **跟主题的关系**：SHIFT 是「班次」，是分拣站的「换班」，Shift 键又正好是「下班」键。
-- **制作名单**：jerrykimo 为 GitHub Game Off 2026 做的。代码、关卡设计和文字是 Claude（Anthropic 的 AI）写的。封面是 OpenAI GPT Image 出的。游戏里的画面全是代码画的，音效全是代码合成的。背景音乐是 pmiller 的「Calm Track」（CC0，来自 OpenGameArt）。
+- **制作名单**：jerrykimo 为 GitHub Game Off 2026 做的。代码、关卡设计和文字是 Claude（Anthropic 的 AI）写的。封面是 OpenAI GPT Image 出的。游戏里的画面全是代码画的，音效是用 Lumina SFX 从 CC0 Freesound 录音离线渲染的（代码合成作兜底）。背景音乐是 pmiller 的「Calm Track」（CC0，来自 OpenGameArt）。
 - **AI 是怎么用的**
   - Claude（通过 Claude Code）写了游戏代码（纯 JavaScript，没用引擎），设计了关卡并用一个小模拟程序逐关验过，写了游戏里和这个页面上的文字。jerrykimo 挑的点子、拍板的方案、做的决定。
   - OpenAI GPT Image（通过 Codex）出了一张定氛围和配色的参考图（不在游戏里）和这个页面的封面图。
-  - 游戏里没有 AI 做的图片和声音：看到的都是代码画的，音效是代码合成的，音乐是 pmiller 放弃版权（CC0）的曲子。
+  - 游戏里没有 AI 做的图片和声音：看到的都是代码画的，音效是用 Lumina SFX 从 CC0 Freesound 录音离线渲染的（代码合成作兜底），音乐是 pmiller 放弃版权（CC0）的曲子。
 - **源代码**：GitHub 仓库地址（MIT 许可）。
 
 ---
@@ -148,11 +144,11 @@ https://github.com/jerrykimo/shift-change (MIT License)
 
 | 问题 | 填什么 |
 |---|---|
-| GitHub repository URL | `https://github.com/jerrykimo/shift-change`（照实际仓库地址） |
+| GitHub repository URL | `https://github.com/jerrykimo/shift-change` |
 | 用了哪些 AI（表上具体怎么问，到时候以表为准） | 贴下面这段 |
 
 ```
-Yes. Claude (Anthropic), through Claude Code, wrote the code, designed and verified the levels, and wrote the text, with jerrykimo choosing the idea and making the decisions. OpenAI GPT Image, through Codex, made the cover art and a color reference image. All in-game graphics are drawn in code and the sound effects are synthesized in code; the music is "Calm Track" by pmiller (CC0). There are no AI-generated images or audio in the game.
+Yes. Claude (Anthropic), through Claude Code, wrote the code, designed and verified the levels, and wrote the text, with jerrykimo choosing the idea and making the decisions. OpenAI GPT Image, through Codex, made the cover art and a color reference image. All in-game graphics are drawn in code and the sound effects are rendered offline with Lumina SFX from CC0 Freesound sources (with synthesized fallback); the music is "Calm Track" by pmiller (CC0). There are no AI-generated images or audio in the game.
 ```
 
-中文意思：用了。Claude（通过 Claude Code）写了代码、设计并验证了关卡、写了文字，点子和决定是 jerrykimo 拿的。OpenAI GPT Image（通过 Codex）出了封面和一张配色参考图。游戏里的画面全是代码画的，音效是代码合成的，音乐是 pmiller 的 CC0 曲子「Calm Track」。游戏里没有 AI 做的图片和声音。
+中文意思：用了。Claude（通过 Claude Code）写了代码、设计并验证了关卡、写了文字，点子和决定是 jerrykimo 拿的。OpenAI GPT Image（通过 Codex）出了封面和一张配色参考图。游戏里的画面全是代码画的，音效是用 Lumina SFX 从 CC0 Freesound 录音离线渲染的（代码合成作兜底），音乐是 pmiller 的 CC0 曲子「Calm Track」。游戏里没有 AI 做的图片和声音。
