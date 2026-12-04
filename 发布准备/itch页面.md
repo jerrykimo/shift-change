@@ -36,13 +36,13 @@
 | Embed options → Frame options | 勾 **Fullscreen button**；**Mobile friendly** 不勾；**Automatically start on page load** 不勾 | 给全屏按钮；不标手机能玩（没做触屏按钮）；不自动开始，让玩家点一下「Run game」再开始，这样键盘和声音才好使 |
 | Description | 见下面第四节 | 正文 |
 | Genre | `Puzzle` | 解谜 |
-| Tags | `sokoban`, `automation`, `turn-based`, `logic`, `robots`, `cozy`, `short`, `singleplayer`, `time-loop`, `programming`（拟将低效的 `2d`、`minimalist` 替换为 `time-loop`、`programming`；保留最带量的 `sokoban` 和 `automation`，待确认） | 标签，共 10 个 |
+| Tags | `sokoban`, `automation`, `turn-based`, `logic`, `robots`, `cozy`, `short`, `singleplayer`, `time-loop`, `programming`（12-04 已上线：保留最带量的 `sokoban` 和 `automation`，用 `time-loop`、`programming` 替换原泛词 `2d`、`minimalist`） | 标签，共 10 个 |
 | AI generation disclosure | 选 **Yes**，勾 **Graphics**、**Text & Dialog**、**Code**；**Sound 不勾** | 用了 AI：封面图是 AI 出的；文字和代码是 Claude 写的；音效是用 Lumina SFX 从 CC0 开源录音离线渲染的（代码合成作兜底），背景音乐是 pmiller 放弃版权（CC0）的曲子 Calm Track，都不是生成式 AI 做的，所以 Sound 不勾。 |
 | App store links | 不填 | |
 | Custom noun | 不填 | |
 | Community | `Comments` | 开评论区，方便收反馈 |
 | Visibility & access | 提交比赛前改成 **Public** | 公开 |
-| Cover image | **推荐动态 GIF**：`美术/itch封面/itch封面-630x500-gif-v1-2026-12-03.gif`（448 KB，3 秒循环演示换班踩门推箱）；**备选静态放大版**：`美术/itch封面/itch封面-1260x1000-v2-2026-12-03.png`（原版 v1 已归档） | 封面，美术部 12-03 新出 |
+| Cover image | **当前线上封面（动态 GIF）**：`美术/itch封面/itch封面-630x500-gif-v1-2026-12-03.gif`（448 KB，3 秒循环演示换班踩门推箱，12-04 已上线）；**备选静态放大版**：`美术/itch封面/itch封面-1260x1000-v2-2026-12-03.png` | 封面，美术部 12-03 新出 |
 | Screenshots | `发布准备/截图/` 里的 5 张，按文件名顺序传：`01-level3-clock-out.png`、`02-shift-change-card.png`、`03-level4-night-crew.png`、`04-level-select.png`、`05-title.png` | 截图（1280×720）：第 3 关玩到一半、换班的打卡牌、第 4 关三个机器人、选关页、标题页。没挑第 7、8 关的图，免得剧透解法。程序部后面改了画面的话，上传前重截 |
 | 侧栏 More information → Inputs | `Keyboard`、`Mouse` | 用键盘和鼠标玩 |
 | Languages | `English` | 英文 |

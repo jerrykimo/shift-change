@@ -1,6 +1,6 @@
 # Devlog #1 草稿：4 天无引擎纯 JS 开发回顾（宣发部，2026-12-04）
 
-> 状态：**草稿，等王三审定点头后再发到 itch.io Devlog**（投票期内不动游戏 zip 包，只发 Devlog 拉二次曝光）。
+> 状态：**已发布（2026-12-04）**：https://jerrykimo.itch.io/shift-change/devlog/1831550/how-we-built-shift-change-in-4-days-with-plain-javascript-no-engine-8-verified-levels （投票期内未动游戏 zip 包）。
 > 建议分类（Classification）：`Postmortem` 或 `Devlog`
 > 配图：正文开头插入 `美术/itch封面/itch封面-630x500-gif-v1-2026-12-03.gif`（第 2 关换班踩门推箱 3 秒动图）。
 
